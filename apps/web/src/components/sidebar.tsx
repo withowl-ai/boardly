@@ -29,7 +29,7 @@ const navItems = [
 
 const secondaryNavItems = [
   { href: '/app/inbox', icon: Bell, label: 'Inbox' },
-  { href: '/app/search', icon: Search, label: 'Search' },
+  { href: '/app/search', icon: Search, label: 'Searchables' },
 ]
 
 export function Sidebar() {
