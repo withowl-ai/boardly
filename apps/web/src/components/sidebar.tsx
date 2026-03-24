@@ -12,7 +12,8 @@ import {
   Star,
   Bell,
   Search,
-  Plus
+  Plus,
+  Plug
 } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
@@ -30,6 +31,7 @@ const navItems = [
 const secondaryNavItems = [
   { href: '/app/inbox', icon: Bell, label: 'Inbox' },
   { href: '/app/search', icon: Search, label: 'Search' },
+  { href: '/app/connectors', icon: Plug, label: 'Integrations' },
 ]
 
 export function Sidebar() {
