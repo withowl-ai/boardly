@@ -19,11 +19,11 @@ export default function MyWorkPage() {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <CheckSquare className="h-8 w-8 text-monday-purple" />
-            <h1 className="text-3xl font-semibold text-[#323338]">
+            <h1 className="text-3xl font-semibold text-[#323338] dark:text-[#F0F0F5]">
               My Work
             </h1>
           </div>
-          <p className="text-[#676879] text-base">
+          <p className="text-[#676879] dark:text-[#9090A8] text-base">
             All items across your boards in one place
           </p>
         </div>
@@ -40,10 +40,10 @@ export default function MyWorkPage() {
             <div className="w-20 h-20 rounded-full bg-monday-purple/10 flex items-center justify-center mb-4">
               <CheckSquare className="h-10 w-10 text-monday-purple" />
             </div>
-            <h3 className="text-xl font-semibold text-[#323338] mb-2">
+            <h3 className="text-xl font-semibold text-[#323338] dark:text-[#F0F0F5] mb-2">
               No work items yet
             </h3>
-            <p className="text-[#676879] text-center max-w-md">
+            <p className="text-[#676879] dark:text-[#9090A8] text-center max-w-md">
               Create a board and add items to see your work here
             </p>
           </div>
@@ -82,16 +82,16 @@ function BoardItemsSection({ boardId, boardName }: { boardId: string; boardName:
   if (allItems.length === 0) return null
 
   return (
-    <div className="bg-white rounded-lg monday-card-shadow overflow-hidden">
+    <div className="bg-white dark:bg-[#17171F] rounded-lg monday-card-shadow overflow-hidden">
       {/* Board Header */}
-      <div className="px-6 py-4 border-b border-[#E6E9EF]">
+      <div className="px-6 py-4 border-b border-[#E6E9EF] dark:border-[#2A2A38]">
         <Link
           href={`/app/boards/${boardId}`}
-          className="text-lg font-semibold text-[#323338] hover:text-monday-purple transition-colors"
+          className="text-lg font-semibold text-[#323338] dark:text-[#F0F0F5] hover:text-monday-purple transition-colors"
         >
           {boardName}
         </Link>
-        <p className="text-sm text-[#676879] mt-1">
+        <p className="text-sm text-[#676879] dark:text-[#9090A8] mt-1">
           {allItems.length} {allItems.length === 1 ? 'item' : 'items'}
         </p>
       </div>
@@ -100,19 +100,19 @@ function BoardItemsSection({ boardId, boardName }: { boardId: string; boardName:
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
-            <tr className="bg-[#F6F7FB] border-b border-[#E6E9EF]">
-              <th className="px-6 py-3 text-left text-xs font-semibold text-[#676879] uppercase tracking-wider">
+            <tr className="bg-[#F6F7FB] dark:bg-[#1E1E2A] border-b border-[#E6E9EF] dark:border-[#2A2A38]">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-[#676879] dark:text-[#9090A8] uppercase tracking-wider">
                 Item
               </th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-[#676879] uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-[#676879] dark:text-[#9090A8] uppercase tracking-wider">
                 Group
               </th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-[#676879] uppercase tracking-wider">
+              <th className="px-6 py-3 text-left text-xs font-semibold text-[#676879] dark:text-[#9090A8] uppercase tracking-wider">
                 Status
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#E6E9EF]">
+          <tbody className="divide-y divide-[#E6E9EF] dark:divide-[#2A2A38]">
             {allItems.map((item) => {
               // Find status column value
               const statusColumn = boardDetails.columns.find((col) => col.type === 'status')
@@ -123,12 +123,12 @@ function BoardItemsSection({ boardId, boardName }: { boardId: string; boardName:
               return (
                 <tr
                   key={item.id}
-                  className="hover:bg-[#F6F7FB] transition-colors"
+                  className="hover:bg-[#F6F7FB] dark:hover:bg-[#1E1E2A] transition-colors"
                 >
                   <td className="px-6 py-4">
                     <Link
                       href={`/app/boards/${boardId}`}
-                      className="text-sm font-medium text-[#323338] hover:text-monday-purple transition-colors"
+                      className="text-sm font-medium text-[#323338] dark:text-[#F0F0F5] hover:text-monday-purple transition-colors"
                     >
                       {item.name}
                     </Link>
@@ -147,7 +147,7 @@ function BoardItemsSection({ boardId, boardName }: { boardId: string; boardName:
                         {(statusValue.value as any)?.label || 'No status'}
                       </span>
                     ) : (
-                      <span className="text-sm text-[#9699A6]">-</span>
+                      <span className="text-sm text-[#9699A6] dark:text-[#5A5A70]">-</span>
                     )}
                   </td>
                 </tr>

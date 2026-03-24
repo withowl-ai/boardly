@@ -46,21 +46,21 @@ export default function SearchPage() {
         {/* Search Input */}
         <div className="max-w-2xl mx-auto mb-10">
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#676879]" />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#676879] dark:text-[#9090A8]" />
             <Input
               type="text"
               placeholder="Search for boards..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-14 pl-12 pr-12 text-base rounded-xl border-2 border-[#E6E9EF] focus:border-monday-purple focus:ring-monday-purple/20"
+              className="h-14 pl-12 pr-12 text-base rounded-xl border-2 border-[#E6E9EF] dark:border-[#2A2A38] bg-white dark:bg-[#1E1E2A] text-[#323338] dark:text-[#F0F0F5] placeholder:text-[#9699A6] dark:placeholder:text-[#5A5A70] focus:border-monday-purple focus:ring-monday-purple/20"
               autoFocus
             />
             {searchQuery && (
               <button
                 onClick={() => setSearchQuery('')}
-                className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-[#F6F7FB] transition-colors"
+                className="absolute right-4 top-1/2 -translate-y-1/2 p-1 rounded-lg hover:bg-[#F6F7FB] dark:hover:bg-white/10 transition-colors"
               >
-                <X className="h-5 w-5 text-[#676879]" />
+                <X className="h-5 w-5 text-[#676879] dark:text-[#9090A8]" />
               </button>
             )}
           </div>
@@ -72,29 +72,29 @@ export default function SearchPage() {
             <div className="w-20 h-20 rounded-full bg-monday-purple/10 flex items-center justify-center mb-4">
               <Search className="h-10 w-10 text-monday-purple" />
             </div>
-            <h3 className="text-xl font-semibold text-[#323338] mb-2">
+            <h3 className="text-xl font-semibold text-[#323338] dark:text-[#F0F0F5] mb-2">
               Start searching
             </h3>
-            <p className="text-[#676879] text-center max-w-md">
+            <p className="text-[#676879] dark:text-[#9090A8] text-center max-w-md">
               Type in the search box above to find boards by name
             </p>
           </div>
         ) : filteredBoards.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-20">
-            <div className="w-20 h-20 rounded-full bg-[#E6E9EF] flex items-center justify-center mb-4">
-              <Search className="h-10 w-10 text-[#9699A6]" />
+            <div className="w-20 h-20 rounded-full bg-[#E6E9EF] dark:bg-[#2A2A38] flex items-center justify-center mb-4">
+              <Search className="h-10 w-10 text-[#9699A6] dark:text-[#5A5A70]" />
             </div>
-            <h3 className="text-xl font-semibold text-[#323338] mb-2">
+            <h3 className="text-xl font-semibold text-[#323338] dark:text-[#F0F0F5] mb-2">
               No results found
             </h3>
-            <p className="text-[#676879] text-center max-w-md">
+            <p className="text-[#676879] dark:text-[#9090A8] text-center max-w-md">
               We couldn't find any boards matching "{searchQuery}"
             </p>
           </div>
         ) : (
           <>
             <div className="mb-6">
-              <h2 className="text-lg font-semibold text-[#323338]">
+              <h2 className="text-lg font-semibold text-[#323338] dark:text-[#F0F0F5]">
                 {filteredBoards.length} {filteredBoards.length === 1 ? 'result' : 'results'} for "{searchQuery}"
               </h2>
             </div>

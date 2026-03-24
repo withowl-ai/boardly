@@ -55,11 +55,11 @@ export default function InboxPage() {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <Bell className="h-8 w-8 text-monday-info" />
-            <h1 className="text-3xl font-semibold text-[#323338]">
+            <h1 className="text-3xl font-semibold text-[#323338] dark:text-[#F0F0F5]">
               Inbox
             </h1>
           </div>
-          <p className="text-[#676879] text-base">
+          <p className="text-[#676879] dark:text-[#9090A8] text-base">
             Stay updated with your team's activities
           </p>
         </div>
@@ -70,22 +70,22 @@ export default function InboxPage() {
             <div className="w-20 h-20 rounded-full bg-monday-info/10 flex items-center justify-center mb-4">
               <Bell className="h-10 w-10 text-monday-info" />
             </div>
-            <h3 className="text-xl font-semibold text-[#323338] mb-2">
+            <h3 className="text-xl font-semibold text-[#323338] dark:text-[#F0F0F5] mb-2">
               All caught up!
             </h3>
-            <p className="text-[#676879] text-center max-w-md">
+            <p className="text-[#676879] dark:text-[#9090A8] text-center max-w-md">
               You have no new notifications at this time
             </p>
           </div>
         ) : (
           <div className="max-w-4xl">
-            <div className="bg-white rounded-lg monday-card-shadow divide-y divide-[#E6E9EF]">
+            <div className="bg-white dark:bg-[#17171F] rounded-lg monday-card-shadow divide-y divide-[#E6E9EF] dark:divide-[#2A2A38]">
               {mockActivities.map((activity) => {
                 const Icon = activity.icon
                 return (
                   <div
                     key={activity.id}
-                    className="p-5 hover:bg-[#F6F7FB] transition-colors cursor-pointer"
+                    className="p-5 hover:bg-[#F6F7FB] dark:hover:bg-[#1E1E2A] transition-colors cursor-pointer"
                   >
                     <div className="flex items-start gap-4">
                       {/* Icon */}
@@ -101,10 +101,10 @@ export default function InboxPage() {
 
                       {/* Content */}
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-[#323338] mb-1">
+                        <p className="text-sm font-medium text-[#323338] dark:text-[#F0F0F5] mb-1">
                           {activity.message}
                         </p>
-                        <div className="flex items-center gap-2 text-xs text-[#676879]">
+                        <div className="flex items-center gap-2 text-xs text-[#676879] dark:text-[#9090A8]">
                           <span className="font-medium">{activity.board}</span>
                           <span>•</span>
                           <span>{activity.time}</span>

@@ -51,11 +51,11 @@ export default function FavoritesPage() {
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-2">
             <Star className="h-8 w-8 text-monday-warning fill-monday-warning" />
-            <h1 className="text-3xl font-semibold text-[#323338]">
+            <h1 className="text-3xl font-semibold text-[#323338] dark:text-[#F0F0F5]">
               Favorites
             </h1>
           </div>
-          <p className="text-[#676879] text-base">
+          <p className="text-[#676879] dark:text-[#9090A8] text-base">
             Quick access to your most important boards
           </p>
         </div>
@@ -72,10 +72,10 @@ export default function FavoritesPage() {
             <div className="w-20 h-20 rounded-full bg-monday-warning/10 flex items-center justify-center mb-4">
               <Star className="h-10 w-10 text-monday-warning" />
             </div>
-            <h3 className="text-xl font-semibold text-[#323338] mb-2">
+            <h3 className="text-xl font-semibold text-[#323338] dark:text-[#F0F0F5] mb-2">
               No favorite boards yet
             </h3>
-            <p className="text-[#676879] text-center max-w-md">
+            <p className="text-[#676879] dark:text-[#9090A8] text-center max-w-md">
               Click the star icon on any board card to add it to your favorites
             </p>
           </div>
