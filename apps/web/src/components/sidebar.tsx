@@ -12,7 +12,8 @@ import {
   Star,
   Bell,
   Search,
-  Plus
+  Plus,
+  Phone
 } from 'lucide-react'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
@@ -25,6 +26,7 @@ const navItems = [
   { href: '/app/my-work', icon: CheckSquare, label: 'My Work' },
   { href: '/app/boards', icon: LayoutGrid, label: 'Boards' },
   { href: '/app/favorites', icon: Star, label: 'Favorites' },
+  { href: '/app/phone', icon: Phone, label: 'Phone' },
 ]
 
 const secondaryNavItems = [

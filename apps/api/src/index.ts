@@ -9,6 +9,7 @@ import boardRoutes from './modules/boards/boards.routes.js'
 import groupRoutes from './modules/groups/groups.routes.js'
 import itemRoutes from './modules/items/items.routes.js'
 import columnRoutes from './modules/columns/columns.routes.js'
+import telephonyRoutes from './modules/telephony/telephony.routes.js'
 import { ZodError } from 'zod'
 
 const app = Fastify({ logger: true })
@@ -23,6 +24,7 @@ app.register(boardRoutes)
 app.register(groupRoutes)
 app.register(itemRoutes)
 app.register(columnRoutes)
+app.register(telephonyRoutes, { prefix: '/api' })
 
 app.get('/health', async () => ({ status: 'ok' }))
 

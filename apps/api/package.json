@@ -15,10 +15,13 @@
     "@fastify/cookie": "^11.0.0",
     "@fastify/cors": "^10.0.0",
     "@fastify/jwt": "^9.0.0",
+    "@google-cloud/speech": "^6.7.0",
+    "@google-cloud/storage": "^7.14.0",
     "@prisma/client": "^6.2.0",
     "bcrypt": "^5.1.1",
     "fastify": "^5.2.0",
     "fastify-plugin": "^5.1.0",
+    "twilio": "^5.3.0",
     "zod": "^3.24.0"
   },
   "devDependencies": {

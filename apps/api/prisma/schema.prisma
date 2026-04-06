@@ -14,6 +14,8 @@ model User {
   name         String
   createdAt    DateTime      @default(now())
   memberships  BoardMember[]
+  phoneConfig  PhoneConfig?
+  callLogs     CallLog[]
 }
 
 model Board {
@@ -77,4 +79,37 @@ model ColumnValue {
   column   Column @relation(fields: [columnId], references: [id], onDelete: Cascade)
 
   @@unique([itemId, columnId])
+}
+
+model PhoneConfig {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  twilioAccountSid  String
+  twilioAuthToken   String
+  twilioPhoneNumber String
+  personalPhone     String
+  gcsBucket         String
+  gcsKeyJson        String   @db.Text
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model CallLog {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  toNumber        String
+  fromNumber      String
+  twilioCallSid   String?
+  direction       String    @default("outbound")
+  status          String    @default("initiated")
+  durationSeconds Int?
+  recordingUrl    String?
+  gcsPath         String?
+  transcript      String?   @db.Text
+  language        String?
+  startedAt       DateTime  @default(now())
+  endedAt         DateTime?
+  createdAt       DateTime  @default(now())
 }
