@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DP Feedback Session Facilitator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --navy: #0f172a;
+            --indigo: #6366f1;
+            --indigo-dark: #4f46e5;
+            --white: #ffffff;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --red: #ef4444;
+            --orange: #f97316;
+            --yellow: #eab308;
+            --blue: #3b82f6;
+            --green: #10b981;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', 'Roboto', 'Oxygen', sans-serif;
+            background: var(--gray-50);
+            color: var(--gray-800);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--navy);
+            color: var(--white);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: var(--indigo);
+        }
+
+        .nav-phases {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            flex: 1;
+        }
+
+        .phase-tab {
+            padding: 0.875rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: transparent;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .phase-tab:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .phase-tab.active {
+            background: var(--indigo);
+            border-color: var(--indigo);
+        }
+
+        .phase-tab.completed {
+            color: var(--green);
+        }
+
+        .phase-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        .phase-tab.completed .phase-icon::before {
+            content: '✓';
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem 3rem;
+            overflow-y: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .header-left h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 0.5rem;
+        }
+
+        .header-subtitle {
+            color: var(--gray-500);
+            font-size: 0.875rem;
+        }
+
+        .timer-display {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 0.5rem;
+        }
+
+        .timer-time {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            color: var(--gray-700);
+        }
+
+        .timer-time.running {
+            color: var(--green);
+        }
+
+        .timer-time.warning {
+            color: var(--red);
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 0.375rem;
+            border: none;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--indigo);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--indigo-dark);
+        }
+
+        .btn-secondary {
+            background: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-300);
+        }
+
+        .btn-success {
+            background: var(--green);
+            color: var(--white);
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-small {
+            padding: 0.375rem 0.875rem;
+            font-size: 0.8125rem;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--gray-700);
+            font-size: 0.875rem;
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--gray-300);
+            border-radius: 0.375rem;
+            font-size: 0.9375rem;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--indigo);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 1rem;
+        }
+
+        .script-card {
+            background: var(--gray-100);
+            border-left: 4px solid var(--indigo);
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0.5rem;
+        }
+
+        .script-text {
+            color: var(--gray-700);
+            line-height: 1.7;
+            margin-bottom: 0.75rem;
+        }
+
+        /* Statement Cards */
+        .statements-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .statement-card {
+            background: var(--white);
+            border: 2px solid var(--gray-200);
+            border-radius: 0.5rem;
+            padding: 1.25rem;
+            transition: all 0.2s;
+        }
+
+        .statement-card:hover {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .statement-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .statement-text {
+            flex: 1;
+            font-size: 0.9375rem;
+            color: var(--gray-800);
+        }
+
+        .statement-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .categorize-panel {
+            background: var(--gray-50);
+            padding: 1rem;
+            border-radius: 0.375rem;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .categorize-panel.active {
+            display: block;
+        }
+
+        .categorize-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-critical {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .badge-high {
+            background: #ffedd5;
+            color: #9a3412;
+        }
+
+        .badge-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-low {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            height: 0.5rem;
+            background: var(--gray-200);
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--indigo);
+            transition: width 0.3s;
+        }
+
+        /* Sidebar Panel */
+        .redirect-panel {
+            background: var(--gray-100);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .redirect-header {
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .redirect-list {
+            list-style: none;
+        }
+
+        .redirect-item {
+            padding: 0.75rem;
+            background: var(--white);
+            border-radius: 0.375rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--gray-700);
+            border-left: 3px solid var(--indigo);
+        }
+
+        /* Summary */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-stat {
+            background: var(--white);
+            padding: 1.25rem;
+            border-radius: 0.5rem;
+            border: 2px solid var(--gray-200);
+        }
+
+        .summary-stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--indigo);
+            margin-bottom: 0.25rem;
+        }
+
+        .summary-stat-label {
+            font-size: 0.875rem;
+            color: var(--gray-500);
+        }
+
+        /* Star Rating */
+        .star-rating {
+            display: flex;
+            gap: 0.5rem;
+            font-size: 2rem;
+        }
+
+        .star {
+            cursor: pointer;
+            color: var(--gray-300);
+            transition: color 0.2s;
+        }
+
+        .star.filled {
+            color: #fbbf24;
+        }
+
+        .star:hover {
+            color: #fbbf24;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 0.75rem;
+            padding: 2rem;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            width: 90%;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray-500);
+            padding: 0;
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .export-text {
+            background: var(--gray-100);
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.875rem;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 1rem;
+        }
+
+        /* Pre-Prompt Styles */
+        .pre-prompt-container {
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+
+        .ab-test-badge {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            background: var(--white);
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            border: 2px solid var(--gray-300);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.8125rem;
+        }
+
+        .ab-toggle {
+            cursor: pointer;
+            padding: 0.375rem 0.75rem;
+            background: var(--gray-200);
+            border-radius: 0.25rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .ab-toggle:hover {
+            background: var(--gray-300);
+        }
+
+        .ab-note {
+            font-size: 0.75rem;
+            color: var(--gray-500);
+            margin-top: 0.5rem;
+        }
+
+        .pre-prompt-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .pre-prompt-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 0.5rem;
+        }
+
+        .pre-prompt-subtitle {
+            color: var(--gray-500);
+            font-size: 0.875rem;
+        }
+
+        .confirmation-screen {
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .confirmation-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+
+        .confirmation-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Phase Content */
+        .phase-content {
+            display: none;
+        }
+
+        .phase-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .count-badge {
+            background: var(--indigo);
+            color: var(--white);
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .top-bar-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--white);
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .toggle-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .toggle-input {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            appearance: none;
+            background: var(--gray-300);
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toggle-input:checked {
+            background: var(--indigo);
+        }
+
+        .toggle-input::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: var(--white);
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+
+        .toggle-input:checked::after {
+            transform: translateX(20px);
+        }
+
+        .priority-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">⚡ DP Feedback Session</div>
+            <nav class="nav-phases">
+                <div class="phase-tab active" data-phase="0">
+                    <span class="phase-icon"></span>
+                    <span>Pre-Prompt</span>
+                </div>
+                <div class="phase-tab" data-phase="1">
+                    <span class="phase-icon"></span>
+                    <span>Frame & Calibrate</span>
+                </div>
+                <div class="phase-tab" data-phase="2">
+                    <span class="phase-icon"></span>
+                    <span>Open Feedback Round</span>
+                </div>
+                <div class="phase-tab" data-phase="3">
+                    <span class="phase-icon"></span>
+                    <span>Structured Deep-Dive</span>
+                </div>
+                <div class="phase-tab" data-phase="4">
+                    <span class="phase-icon"></span>
+                    <span>Prioritize & Close</span>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Phase 0: Pre-Prompt -->
+            <div id="phase-0" class="phase-content active">
+                <div class="ab-test-badge">
+                    <strong>A/B Test:</strong>
+                    <span class="ab-toggle" id="ab-toggle">Test: Pre-Prompted</span>
+                    <div class="ab-note">Assigned randomly. For internal tracking only.</div>
+                </div>
+
+                <div id="pre-prompt-form" class="pre-prompt-container">
+                    <div class="card">
+                        <div class="pre-prompt-header">
+                            <div class="pre-prompt-title">Before our session tomorrow</div>
+                            <div class="pre-prompt-subtitle">3 quick questions (~2 min)</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">1. What made sense? What confused you?</label>
+                            <div style="font-size: 0.75rem; color: var(--gray-500); margin-bottom: 0.5rem;">Label: Clarity</div>
+                            <textarea class="form-textarea" placeholder="Your thoughts..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">2. Describe one concrete workflow moment where this helps or frustrates you.</label>
+                            <div style="font-size: 0.75rem; color: var(--gray-500); margin-bottom: 0.5rem;">Label: Usability & Fit</div>
+                            <textarea class="form-textarea" placeholder="Your thoughts..."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">3. If you could change one thing and why?</label>
+                            <div style="font-size: 0.75rem; color: var(--gray-500); margin-bottom: 0.5rem;">Label: Scope & Direction</div>
+                            <textarea class="form-textarea" placeholder="Your thoughts..."></textarea>
+                        </div>
+
+                        <button class="btn btn-primary" style="width: 100%;" id="submit-pre-prompt">Submit Pre-Prompt</button>
+                    </div>
+                </div>
+
+                <div id="confirmation-screen" class="pre-prompt-container" style="display: none;">
+                    <div class="card">
+                        <div class="confirmation-screen">
+                            <div class="confirmation-icon">✓</div>
+                            <div class="confirmation-title">Thanks — see you tomorrow.</div>
+                            <div style="color: var(--gray-500); margin-top: 1rem;">Your responses have been recorded.</div>
+                            <button class="btn btn-primary" id="start-session" style="margin-top: 2rem;">Start Session (Facilitator)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 1: Frame & Calibrate -->
+            <div id="phase-1" class="phase-content">
+                <div class="header">
+                    <div class="header-left">
+                        <h1>Phase 1: Frame & Calibrate</h1>
+                        <div class="header-subtitle">Set context and expectations (5 min)</div>
+                    </div>
+                    <div class="timer-display">
+                        <div class="timer-time" id="timer-1">05:00</div>
+                        <div class="timer-controls">
+                            <button class="btn btn-small btn-secondary" onclick="startTimer(1)">Start</button>
+                            <button class="btn btn-small btn-secondary" onclick="pauseTimer(1)">Pause</button>
+                            <button class="btn btn-small btn-secondary" onclick="resetTimer(1)">Reset</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Delivery Name</label>
+                    <input type="text" class="form-input" id="delivery-name" value="Q2 Delivery Milestone">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Design Partner Name</label>
+                    <input type="text" class="form-input" id="dp-name" placeholder="Enter DP name">
+                </div>
+
+                <div class="script-card">
+                    <div class="card-header" style="color: var(--navy); margin-bottom: 1rem;">📋 Opening Script</div>
+                    <div class="script-text">
+                        "We're here to capture your honest reaction to <strong><span id="delivery-name-script">Q2 Delivery Milestone</span></strong>. There are no wrong answers — our goal is to understand what's working and what isn't."
+                    </div>
+                    <div class="script-text">
+                        "We'll go through structured categories, but start with whatever's top of mind."
+                    </div>
+                </div>
+
+                <button class="btn btn-success" onclick="completePhase(1)">Mark Complete & Continue</button>
+            </div>
+
+            <!-- Phase 2: Open Feedback Round -->
+            <div id="phase-2" class="phase-content">
+                <div class="header">
+                    <div class="header-left">
+                        <h1>Phase 2: Open Feedback Round</h1>
+                        <div class="header-subtitle">Capture raw feedback verbatim (15 min)</div>
+                    </div>
+                    <div class="timer-display">
+                        <div class="timer-time" id="timer-2">15:00</div>
+                        <div class="timer-controls">
+                            <button class="btn btn-small btn-secondary" onclick="startTimer(2)">Start</button>
+                            <button class="btn btn-small btn-secondary" onclick="pauseTimer(2)">Pause</button>
+                            <button class="btn btn-small btn-secondary" onclick="resetTimer(2)">Reset</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="top-bar-info">
+                    <span><strong>Statements Captured:</strong> <span class="count-badge" id="statement-count">0</span></span>
+                </div>
+
+                <div class="card">
+                    <div class="form-group">
+                        <label class="form-label">Capture Feedback (type as DP speaks)</label>
+                        <textarea class="form-textarea" id="new-statement" placeholder="Type verbatim feedback here..." style="min-height: 120px;"></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="addStatement()">+ Add Statement</button>
+                </div>
+
+                <div id="statements-preview" class="statements-list"></div>
+
+                <button class="btn btn-success" onclick="completePhase(2)" style="margin-top: 1rem;">Advance to Deep-Dive</button>
+            </div>
+
+            <!-- Phase 3: Structured Deep-Dive -->
+            <div id="phase-3" class="phase-content">
+                <div class="header">
+                    <div class="header-left">
+                        <h1>Phase 3: Structured Deep-Dive</h1>
+                        <div class="header-subtitle">Categorize and annotate each statement (20-25 min)</div>
+                    </div>
+                    <div class="timer-display">
+                        <div class="timer-time" id="timer-3">22:00</div>
+                        <div class="timer-controls">
+                            <button class="btn btn-small btn-secondary" onclick="startTimer(3)">Start</button>
+                            <button class="btn btn-small btn-secondary" onclick="pauseTimer(3)">Pause</button>
+                            <button class="btn btn-small btn-secondary" onclick="resetTimer(3)">Reset</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="top-bar-info">
+                    <span><strong>Progress:</strong> <span id="categorized-count">0</span> / <span id="total-statements">0</span> fully categorized</span>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%;"></div>
+                </div>
+
+                <div id="statements-deepdive" class="statements-list"></div>
+
+                <div class="redirect-panel">
+                    <div class="redirect-header">💬 Redirect Phrases — Vague Feedback</div>
+                    <ul class="redirect-list">
+                        <li class="redirect-item">"Can you give me a specific moment where that happened?"</li>
+                        <li class="redirect-item">"What would the ideal version look like in practice?"</li>
+                        <li class="redirect-item">"Is this blocking your work, or more of a friction point?"</li>
+                        <li class="redirect-item">"Who else on your team runs into this?"</li>
+                    </ul>
+                </div>
+
+                <button class="btn btn-success" onclick="completePhase(3)" style="margin-top: 1rem;">Complete Deep-Dive & Prioritize</button>
+            </div>
+
+            <!-- Phase 4: Prioritization & Close -->
+            <div id="phase-4" class="phase-content">
+                <div class="header">
+                    <div class="header-left">
+                        <h1>Phase 4: Prioritization & Close</h1>
+                        <div class="header-subtitle">Finalize priorities and satisfaction (10 min)</div>
+                    </div>
+                    <div class="timer-display">
+                        <div class="timer-time" id="timer-4">10:00</div>
+                        <div class="timer-controls">
+                            <button class="btn btn-small btn-secondary" onclick="startTimer(4)">Start</button>
+                            <button class="btn btn-small btn-secondary" onclick="pauseTimer(4)">Pause</button>
+                            <button class="btn btn-small btn-secondary" onclick="resetTimer(4)">Reset</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">🎯 DP Top 3 Priorities</div>
+                    <div style="margin-bottom: 1rem; color: var(--gray-600); font-size: 0.875rem;">Select the 3 most important items from the DP's perspective</div>
+                    <div class="form-group">
+                        <label class="form-label">Priority #1</label>
+                        <select class="form-select" id="priority-1">
+                            <option value="">-- Select statement --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority #2</label>
+                        <select class="form-select" id="priority-2">
+                            <option value="">-- Select statement --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority #3</label>
+                        <select class="form-select" id="priority-3">
+                            <option value="">-- Select statement --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">⭐ Delivery Satisfaction Score</div>
+                    <div style="margin-bottom: 1rem; color: var(--gray-600); font-size: 0.875rem;">How satisfied was the DP with this delivery overall?</div>
+                    <div class="star-rating" id="satisfaction-stars">
+                        <span class="star" onclick="setSatisfaction(1)">★</span>
+                        <span class="star" onclick="setSatisfaction(2)">★</span>
+                        <span class="star" onclick="setSatisfaction(3)">★</span>
+                        <span class="star" onclick="setSatisfaction(4)">★</span>
+                        <span class="star" onclick="setSatisfaction(5)">★</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">📊 Session Summary</div>
+                    <div class="summary-grid">
+                        <div class="summary-stat">
+                            <div class="summary-stat-value" id="summary-total">0</div>
+                            <div class="summary-stat-label">Total Statements</div>
+                        </div>
+                        <div class="summary-stat">
+                            <div class="summary-stat-value" id="summary-critical">0</div>
+                            <div class="summary-stat-label">Critical Issues</div>
+                        </div>
+                        <div class="summary-stat">
+                            <div class="summary-stat-value" id="summary-high">0</div>
+                            <div class="summary-stat-label">High Priority</div>
+                        </div>
+                        <div class="summary-stat">
+                            <div class="summary-stat-value" id="summary-satisfaction">-</div>
+                            <div class="summary-stat-label">Satisfaction Score</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 1.5rem;">
+                        <strong style="color: var(--navy);">Category Breakdown:</strong>
+                        <div id="category-breakdown" style="margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem;"></div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                    <button class="btn btn-primary" onclick="exportSession()">📤 Export Session</button>
+                    <button class="btn btn-secondary" onclick="newSession()">🔄 New Session</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Export Modal -->
+    <div class="modal" id="export-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Session Export</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="export-text" id="export-text"></div>
+            <button class="btn btn-primary" onclick="copyExport()">📋 Copy to Clipboard</button>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        const state = {
+            currentPhase: 0,
+            completedPhases: [],
+            deliveryName: 'Q2 Delivery Milestone',
+            dpName: '',
+            statements: [],
+            satisfactionScore: 0,
+            priorities: [null, null, null],
+            timers: {
+                1: { duration: 300, remaining: 300, running: false, interval: null },
+                2: { duration: 900, remaining: 900, running: false, interval: null },
+                3: { duration: 1320, remaining: 1320, running: false, interval: null },
+                4: { duration: 600, remaining: 600, running: false, interval: null }
+            },
+            abTest: 'test' // 'test' or 'control'
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateDeliveryName();
+            updateStatementCount();
+        });
+
+        // AB Test Toggle
+        document.getElementById('ab-toggle').addEventListener('click', function() {
+            state.abTest = state.abTest === 'test' ? 'control' : 'test';
+            this.textContent = state.abTest === 'test' ? 'Test: Pre-Prompted' : 'Control: Cold Arrival';
+        });
+
+        // Pre-Prompt Submission
+        document.getElementById('submit-pre-prompt').addEventListener('click', () => {
+            document.getElementById('pre-prompt-form').style.display = 'none';
+            document.getElementById('confirmation-screen').style.display = 'block';
+        });
+
+        document.getElementById('start-session').addEventListener('click', () => {
+            navigateToPhase(1);
+        });
+
+        // Phase Navigation
+        function navigateToPhase(phaseNum) {
+            state.currentPhase = phaseNum;
+
+            // Update phase tabs
+            document.querySelectorAll('.phase-tab').forEach(tab => {
+                tab.classList.remove('active');
+                const tabPhase = parseInt(tab.dataset.phase);
+                if (tabPhase === phaseNum) {
+                    tab.classList.add('active');
+                }
+            });
+
+            // Update phase content
+            document.querySelectorAll('.phase-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`phase-${phaseNum}`).classList.add('active');
+
+            // Special updates for specific phases
+            if (phaseNum === 3) {
+                renderDeepDive();
+            }
+            if (phaseNum === 4) {
+                populatePriorityDropdowns();
+                updateSummary();
+            }
+        }
+
+        // Phase tabs click handlers
+        document.querySelectorAll('.phase-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const phaseNum = parseInt(tab.dataset.phase);
+                navigateToPhase(phaseNum);
+            });
+        });
+
+        // Complete Phase
+        function completePhase(phaseNum) {
+            if (!state.completedPhases.includes(phaseNum)) {
+                state.completedPhases.push(phaseNum);
+            }
+
+            document.querySelector(`[data-phase="${phaseNum}"]`).classList.add('completed');
+
+            if (phaseNum < 4) {
+                navigateToPhase(phaseNum + 1);
+            }
+        }
+
+        // Delivery Name Updates
+        document.getElementById('delivery-name').addEventListener('input', updateDeliveryName);
+        document.getElementById('dp-name').addEventListener('input', (e) => {
+            state.dpName = e.target.value;
+        });
+
+        function updateDeliveryName() {
+            state.deliveryName = document.getElementById('delivery-name').value;
+            document.getElementById('delivery-name-script').textContent = state.deliveryName;
+        }
+
+        // Timer Functions
+        function startTimer(phase) {
+            const timer = state.timers[phase];
+            if (timer.running) return;
+
+            timer.running = true;
+            const display = document.getElementById(`timer-${phase}`);
+            display.classList.add('running');
+
+            timer.interval = setInterval(() => {
+                timer.remaining--;
+
+                if (timer.remaining <= 0) {
+                    pauseTimer(phase);
+                    timer.remaining = 0;
+                }
+
+                updateTimerDisplay(phase);
+
+                if (timer.remaining <= 60 && timer.remaining > 0) {
+                    display.classList.add('warning');
+                }
+            }, 1000);
+        }
+
+        function pauseTimer(phase) {
+            const timer = state.timers[phase];
+            timer.running = false;
+            clearInterval(timer.interval);
+            const display = document.getElementById(`timer-${phase}`);
+            display.classList.remove('running');
+        }
+
+        function resetTimer(phase) {
+            pauseTimer(phase);
+            const timer = state.timers[phase];
+            timer.remaining = timer.duration;
+            updateTimerDisplay(phase);
+            const display = document.getElementById(`timer-${phase}`);
+            display.classList.remove('warning');
+        }
+
+        function updateTimerDisplay(phase) {
+            const timer = state.timers[phase];
+            const minutes = Math.floor(timer.remaining / 60);
+            const seconds = timer.remaining % 60;
+            const display = document.getElementById(`timer-${phase}`);
+            display.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Statement Management
+        function addStatement() {
+            const input = document.getElementById('new-statement');
+            const text = input.value.trim();
+
+            if (!text) return;
+
+            const statement = {
+                id: Date.now(),
+                text: text,
+                category: '',
+                severity: '',
+                owner: '',
+                dpPriority: false,
+                action: '',
+                notes: ''
+            };
+
+            state.statements.push(statement);
+            input.value = '';
+
+            updateStatementCount();
+            renderStatementPreview(statement);
+        }
+
+        function updateStatementCount() {
+            document.getElementById('statement-count').textContent = state.statements.length;
+            if (document.getElementById('total-statements')) {
+                document.getElementById('total-statements').textContent = state.statements.length;
+            }
+        }
+
+        function renderStatementPreview(statement) {
+            const container = document.getElementById('statements-preview');
+            const card = document.createElement('div');
+            card.className = 'statement-card';
+            card.id = `preview-${statement.id}`;
+
+            card.innerHTML = `
+                <div class="statement-header">
+                    <div class="statement-text">${statement.text}</div>
+                </div>
+                <button class="btn btn-small btn-secondary" onclick="quickCategorize(${statement.id})">Categorize</button>
+                <div class="categorize-panel" id="panel-${statement.id}">
+                    <div class="categorize-grid">
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" onchange="updateQuickCategory(${statement.id}, 'category', this.value)">
+                                <option value="">(unassigned)</option>
+                                <option value="UX">UX</option>
+                                <option value="Product Behavior">Product Behavior</option>
+                                <option value="Technical-Performance">Technical-Performance</option>
+                                <option value="Integration">Integration</option>
+                                <option value="Missing Feature">Missing Feature</option>
+                                <option value="Documentation">Documentation</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label">Severity</label>
+                            <select class="form-select" onchange="updateQuickCategory(${statement.id}, 'severity', this.value)">
+                                <option value="">(unassigned)</option>
+                                <option value="Critical">Critical</option>
+                                <option value="High">High</option>
+                                <option value="Medium">Medium</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.appendChild(card);
+        }
+
+        function quickCategorize(id) {
+            const panel = document.getElementById(`panel-${id}`);
+            panel.classList.toggle('active');
+        }
+
+        function updateQuickCategory(id, field, value) {
+            const statement = state.statements.find(s => s.id === id);
+            if (statement) {
+                statement[field] = value;
+            }
+        }
+
+        // Deep Dive Rendering
+        function renderDeepDive() {
+            const container = document.getElementById('statements-deepdive');
+            container.innerHTML = '';
+
+            state.statements.forEach(statement => {
+                const card = document.createElement('div');
+                card.className = 'statement-card';
+
+                card.innerHTML = `
+                    <div class="statement-header">
+                        <div class="statement-text">
+                            <textarea class="form-textarea" style="min-height: 60px;" onchange="updateStatement(${statement.id}, 'text', this.value)">${statement.text}</textarea>
+                        </div>
+                    </div>
+                    <div class="statement-meta">
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label">Category</label>
+                            <select class="form-select" onchange="updateStatement(${statement.id}, 'category', this.value)">
+                                <option value="" ${statement.category === '' ? 'selected' : ''}>Select...</option>
+                                <option value="UX" ${statement.category === 'UX' ? 'selected' : ''}>UX</option>
+                                <option value="Product Behavior" ${statement.category === 'Product Behavior' ? 'selected' : ''}>Product Behavior</option>
+                                <option value="Technical-Performance" ${statement.category === 'Technical-Performance' ? 'selected' : ''}>Technical-Performance</option>
+                                <option value="Integration" ${statement.category === 'Integration' ? 'selected' : ''}>Integration</option>
+                                <option value="Missing Feature" ${statement.category === 'Missing Feature' ? 'selected' : ''}>Missing Feature</option>
+                                <option value="Documentation" ${statement.category === 'Documentation' ? 'selected' : ''}>Documentation</option>
+                                <option value="Other" ${statement.category === 'Other' ? 'selected' : ''}>Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label">Severity</label>
+                            <select class="form-select" onchange="updateStatement(${statement.id}, 'severity', this.value)">
+                                <option value="" ${statement.severity === '' ? 'selected' : ''}>Select...</option>
+                                <option value="Critical" ${statement.severity === 'Critical' ? 'selected' : ''}>Critical</option>
+                                <option value="High" ${statement.severity === 'High' ? 'selected' : ''}>High</option>
+                                <option value="Medium" ${statement.severity === 'Medium' ? 'selected' : ''}>Medium</option>
+                                <option value="Low" ${statement.severity === 'Low' ? 'selected' : ''}>Low</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label">Owner</label>
+                            <input type="text" class="form-input" value="${statement.owner}" onchange="updateStatement(${statement.id}, 'owner', this.value)" placeholder="Team/Person">
+                        </div>
+                        <div class="form-group" style="margin: 0;">
+                            <label class="form-label">DP Priority</label>
+                            <label class="priority-toggle">
+                                <input type="checkbox" class="toggle-input" ${statement.dpPriority ? 'checked' : ''} onchange="updateStatement(${statement.id}, 'dpPriority', this.checked)">
+                                <span>${statement.dpPriority ? 'Yes' : 'No'}</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label class="form-label">Action (what happens next)</label>
+                        <input type="text" class="form-input" value="${statement.action}" onchange="updateStatement(${statement.id}, 'action', this.value)" placeholder="Next steps...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-textarea" style="min-height: 60px;" onchange="updateStatement(${statement.id}, 'notes', this.value)">${statement.notes}</textarea>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+
+            updateProgress();
+        }
+
+        function updateStatement(id, field, value) {
+            const statement = state.statements.find(s => s.id === id);
+            if (statement) {
+                statement[field] = value;
+                updateProgress();
+            }
+        }
+
+        function updateProgress() {
+            const categorized = state.statements.filter(s => s.category && s.severity).length;
+            const total = state.statements.length;
+
+            if (document.getElementById('categorized-count')) {
+                document.getElementById('categorized-count').textContent = categorized;
+            }
+            if (document.getElementById('total-statements')) {
+                document.getElementById('total-statements').textContent = total;
+            }
+
+            const progress = total > 0 ? (categorized / total) * 100 : 0;
+            if (document.getElementById('progress-fill')) {
+                document.getElementById('progress-fill').style.width = `${progress}%`;
+            }
+        }
+
+        // Prioritization
+        function populatePriorityDropdowns() {
+            const selects = ['priority-1', 'priority-2', 'priority-3'];
+
+            selects.forEach(selectId => {
+                const select = document.getElementById(selectId);
+                select.innerHTML = '<option value="">-- Select statement --</option>';
+
+                state.statements.forEach((statement, index) => {
+                    const option = document.createElement('option');
+                    option.value = statement.id;
+                    option.textContent = `${index + 1}. ${statement.text.substring(0, 80)}${statement.text.length > 80 ? '...' : ''}`;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        document.getElementById('priority-1').addEventListener('change', (e) => {
+            state.priorities[0] = state.statements.find(s => s.id == e.target.value);
+        });
+        document.getElementById('priority-2').addEventListener('change', (e) => {
+            state.priorities[1] = state.statements.find(s => s.id == e.target.value);
+        });
+        document.getElementById('priority-3').addEventListener('change', (e) => {
+            state.priorities[2] = state.statements.find(s => s.id == e.target.value);
+        });
+
+        // Satisfaction Rating
+        function setSatisfaction(rating) {
+            state.satisfactionScore = rating;
+            const stars = document.querySelectorAll('#satisfaction-stars .star');
+            stars.forEach((star, index) => {
+                if (index < rating) {
+                    star.classList.add('filled');
+                } else {
+                    star.classList.remove('filled');
+                }
+            });
+            updateSummary();
+        }
+
+        // Summary
+        function updateSummary() {
+            document.getElementById('summary-total').textContent = state.statements.length;
+
+            const criticalCount = state.statements.filter(s => s.severity === 'Critical').length;
+            const highCount = state.statements.filter(s => s.severity === 'High').length;
+
+            document.getElementById('summary-critical').textContent = criticalCount;
+            document.getElementById('summary-high').textContent = highCount;
+            document.getElementById('summary-satisfaction').textContent = state.satisfactionScore > 0 ? `${state.satisfactionScore}/5` : '-';
+
+            // Category breakdown
+            const categories = {};
+            state.statements.forEach(s => {
+                if (s.category) {
+                    categories[s.category] = (categories[s.category] || 0) + 1;
+                }
+            });
+
+            const breakdownHTML = Object.entries(categories)
+                .map(([cat, count]) => `<div style="display: flex; justify-content: space-between; padding: 0.5rem; background: var(--gray-100); border-radius: 0.25rem;"><span>${cat}</span><strong>${count}</strong></div>`)
+                .join('');
+
+            document.getElementById('category-breakdown').innerHTML = breakdownHTML || '<div style="color: var(--gray-500);">No categories assigned yet</div>';
+        }
+
+        // Export
+        function exportSession() {
+            const date = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            let exportText = `DP FEEDBACK SESSION EXPORT\n`;
+            exportText += `================================\n\n`;
+            exportText += `Date: ${date}\n`;
+            exportText += `Delivery: ${state.deliveryName}\n`;
+            exportText += `Design Partner: ${state.dpName || '(not specified)'}\n`;
+            exportText += `Satisfaction Score: ${state.satisfactionScore}/5\n`;
+            exportText += `A/B Test Group: ${state.abTest === 'test' ? 'Pre-Prompted' : 'Cold Arrival'}\n\n`;
+
+            exportText += `TOP 3 PRIORITIES\n`;
+            exportText += `----------------\n`;
+            state.priorities.forEach((priority, index) => {
+                if (priority) {
+                    exportText += `${index + 1}. ${priority.text}\n`;
+                } else {
+                    exportText += `${index + 1}. (not selected)\n`;
+                }
+            });
+            exportText += `\n`;
+
+            exportText += `ALL FEEDBACK STATEMENTS (${state.statements.length})\n`;
+            exportText += `================================\n\n`;
+
+            state.statements.forEach((statement, index) => {
+                exportText += `[${index + 1}] ${statement.text}\n`;
+                exportText += `    Category: ${statement.category || '(unassigned)'}\n`;
+                exportText += `    Severity: ${statement.severity || '(unassigned)'}\n`;
+                exportText += `    Owner: ${statement.owner || '(unassigned)'}\n`;
+                exportText += `    DP Priority: ${statement.dpPriority ? 'Yes' : 'No'}\n`;
+                if (statement.action) {
+                    exportText += `    Action: ${statement.action}\n`;
+                }
+                if (statement.notes) {
+                    exportText += `    Notes: ${statement.notes}\n`;
+                }
+                exportText += `\n`;
+            });
+
+            // Category summary
+            const categoryCounts = {};
+            const severityCounts = {};
+            state.statements.forEach(s => {
+                if (s.category) categoryCounts[s.category] = (categoryCounts[s.category] || 0) + 1;
+                if (s.severity) severityCounts[s.severity] = (severityCounts[s.severity] || 0) + 1;
+            });
+
+            exportText += `SUMMARY BY CATEGORY\n`;
+            exportText += `-------------------\n`;
+            Object.entries(categoryCounts).forEach(([cat, count]) => {
+                exportText += `${cat}: ${count}\n`;
+            });
+            exportText += `\n`;
+
+            exportText += `SUMMARY BY SEVERITY\n`;
+            exportText += `-------------------\n`;
+            Object.entries(severityCounts).forEach(([sev, count]) => {
+                exportText += `${sev}: ${count}\n`;
+            });
+
+            document.getElementById('export-text').textContent = exportText;
+            document.getElementById('export-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('export-modal').classList.remove('active');
+        }
+
+        function copyExport() {
+            const text = document.getElementById('export-text').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Copied to clipboard!');
+            });
+        }
+
+        // New Session
+        function newSession() {
+            if (!confirm('Start a new session? This will clear all current data.')) return;
+
+            // Reset state
+            state.currentPhase = 0;
+            state.completedPhases = [];
+            state.deliveryName = 'Q2 Delivery Milestone';
+            state.dpName = '';
+            state.statements = [];
+            state.satisfactionScore = 0;
+            state.priorities = [null, null, null];
+
+            // Reset timers
+            Object.keys(state.timers).forEach(phase => {
+                resetTimer(parseInt(phase));
+            });
+
+            // Reset UI
+            document.getElementById('delivery-name').value = state.deliveryName;
+            document.getElementById('dp-name').value = '';
+            document.getElementById('new-statement').value = '';
+            document.getElementById('statements-preview').innerHTML = '';
+
+            // Reset stars
+            document.querySelectorAll('#satisfaction-stars .star').forEach(star => {
+                star.classList.remove('filled');
+            });
+
+            // Reset phase tabs
+            document.querySelectorAll('.phase-tab').forEach(tab => {
+                tab.classList.remove('completed');
+            });
+
+            navigateToPhase(0);
+        }
+    </script>
+</body>
+</html>
